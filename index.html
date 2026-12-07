@@ -49,6 +49,11 @@
     <h2>支出リスト</h2>
     <div id="list"><p class="muted">まだ支出がありません</p></div>
   </section>
+
+  <section class="card">
+    <h2>最終精算：誰が誰にいくら払うか</h2>
+    <div id="settlements"><p class="muted">支出を追加すると、ここに自動で表示されます</p></div>
+  </section>
   <p class="muted">※ このページのデータは開いているスマホ／ブラウザの中だけに保存されます（localStorage）。共有はスクショが確実です。</p>
 </main>
 <script>
@@ -67,9 +72,26 @@ function render(){
     return m+'：立て替え '+yen(paid[m])+' ／ '+(diff>=0?yen(diff)+' 受け取る':'あと '+yen(-diff)+' 払う');
   }).join('<br>');
   const list=document.getElementById('list');
-  if(!items.length){list.innerHTML='<p class="muted">まだ支出がありません</p>';return;}
-  list.innerHTML=items.map((i,idx)=>'<div class="row"><div><div>'+i.title+'</div><div class="muted">'+i.payer+' が立て替え</div></div><div style="text-align:right"><div>'+yen(i.amount)+'</div><button class="del" data-i="'+idx+'">削除</button></div></div>').join('');
-  list.querySelectorAll('.del').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.i,1);save();});
+  if(!items.length){list.innerHTML='<p class="muted">まだ支出がありません</p>';}
+  else{
+    list.innerHTML=items.map((i,idx)=>'<div class="row"><div><div>'+i.title+'</div><div class="muted">'+i.payer+' が立て替え</div></div><div style="text-align:right"><div>'+yen(i.amount)+'</div><button class="del" data-i="'+idx+'">削除</button></div></div>').join('');
+    list.querySelectorAll('.del').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.i,1);save();});
+  }
+  const st=document.getElementById('settlements');
+  if(!items.length||total===0){st.innerHTML='<p class="muted">支出を追加すると、ここに自動で表示されます</p>';return;}
+  const share=total/3;
+  let debtors=members.filter(m=>paid[m]<share).map(m=>({name:m,amt:share-paid[m]})).sort((a,b)=>b.amt-a.amt);
+  let creditors=members.filter(m=>paid[m]>share).map(m=>({name:m,amt:paid[m]-share})).sort((a,b)=>b.amt-a.amt);
+  const transfers=[];
+  let di=0,ci=0;
+  while(di<debtors.length&&ci<creditors.length){
+    const pay=Math.min(debtors[di].amt,creditors[ci].amt);
+    if(pay>=1) transfers.push({from:debtors[di].name,to:creditors[ci].name,amt:pay});
+    debtors[di].amt-=pay; creditors[ci].amt-=pay;
+    if(debtors[di].amt<1) di++; if(creditors[ci].amt<1) ci++;
+  }
+  if(!transfers.length){st.innerHTML='<p>全員ちょうど均等に立て替えています。精算は不要です。</p>';return;}
+  st.innerHTML=transfers.map(t=>'<div class="row"><span>'+t.from+' → '+t.to+'</span><strong>'+yen(t.amt)+'</strong></div>').join('');
 }
 document.getElementById('add').onclick=()=>{
   const title=document.getElementById('title').value.trim();
