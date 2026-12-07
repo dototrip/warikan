@@ -43,7 +43,6 @@
     <label>立て替えた人</label>
     <select id="payer"><option>ひろ</option><option>りほ</option><option>あん</option></select>
     <button id="add">追加する</button>
-    <button class="sub" id="reload">最新の状態に更新</button>
     <button class="sub" id="clear">全部消す</button>
   </section>
 
@@ -56,7 +55,6 @@
     <h2>最終精算：誰が誰にいくら払うか</h2>
     <div id="settlements"><p class="muted">支出を追加すると、ここに自動で表示されます</p></div>
   </section>
-  <p class="muted">※ このページのデータは共有データベース（Supabase）に保存されます。ひろ／りほ／あん、誰のスマホで追加・削除しても全員に同じ内容が表示されます。開き直す／「最新の状態に更新」で最新になります。</p>
 </main>
 <script>
 const SUPABASE_URL='https://ebxxwmljikmrapvoahdr.supabase.co';
@@ -72,7 +70,7 @@ async function load(){
     if(!res.ok) throw new Error('load failed');
     items=await res.json();
   }catch(e){
-    document.getElementById('list').innerHTML='<p class="muted">読み込みに失敗しました。電波の良いところで「最新の状態に更新」を押してください。</p>';
+    document.getElementById('list').innerHTML='<p class="muted">読み込みに失敗しました。電波の良いところで開き直してください。</p>';
     return;
   }
   render();
@@ -118,7 +116,6 @@ document.getElementById('add').onclick=async()=>{
   if(!res.ok){alert('保存に失敗しました。電波の良いところでもう一度試してください');return;}
   document.getElementById('title').value=''; document.getElementById('amount').value=''; load();
 };
-document.getElementById('reload').onclick=load;
 document.getElementById('clear').onclick=async()=>{if(confirm('全部消しますか？全員の画面から消えます')){await fetch(API+'?id=gt.0',{method:'DELETE',headers:HEADERS}); load();}};
 load();
 </script>
