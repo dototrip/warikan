@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>割り勘メモ | 道東旅</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;background:#f4f7f9;color:#102a43}
+  header{background:#0b3556;color:#fff;padding:20px 16px}
+  header h1{margin:0;font-size:22px}
+  header p{margin:6px 0 0;opacity:.85;font-size:13px}
+  main{max-width:640px;margin:0 auto;padding:16px}
+  .card{background:#fff;border:1px solid #d9e2ec;border-radius:16px;padding:16px;margin-bottom:16px}
+  label{font-size:13px;color:#486581;display:block;margin:10px 0 4px}
+  input,select{width:100%;padding:11px;border:1px solid #bcccdc;border-radius:10px;font-size:16px;background:#fff}
+  button{width:100%;padding:12px;border:0;border-radius:999px;background:#0b6fa4;color:#fff;font-size:16px;margin-top:14px}
+  button.sub{background:#e6eef5;color:#102a43}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eef2f5}
+  .row:last-child{border-bottom:0}
+  .muted{color:#627d98;font-size:13px}
+  .total{font-size:20px;font-weight:700}
+  .del{color:#b42318;font-size:13px;background:none;border:0;width:auto;margin:0;padding:4px}
+  h2{font-size:17px;margin:0 0 8px}
+</style>
+</head>
+<body>
+<header><h1>割り勘メモ</h1><p>道東旅 2026/12/18〜21 ・ ひろき／りほ／あんだち君</p></header>
+<main>
+  <section class="card">
+    <h2>精算サマリー</h2>
+    <div class="row"><span>合計</span><span class="total" id="total">0円</span></div>
+    <div class="row"><span>1人あたり（3人均等）</span><span id="per">0円</span></div>
+    <div id="balances" class="muted" style="margin-top:8px;line-height:1.9"></div>
+  </section>
+
+  <section class="card">
+    <h2>支出を追加</h2>
+    <label>内容</label><input id="title" placeholder="例：レンタカー ガソリン代">
+    <label>金額（円）</label><input id="amount" type="number" inputmode="numeric" min="1" placeholder="例：9000">
+    <label>立て替えた人</label>
+    <select id="payer"><option>ひろき</option><option>りほ</option><option>あんだち君</option></select>
+    <button id="add">追加する</button>
+    <button class="sub" id="clear">全部消す</button>
+  </section>
+
+  <section class="card">
+    <h2>支出リスト</h2>
+    <div id="list"><p class="muted">まだ支出がありません</p></div>
+  </section>
+  <p class="muted">※ このページのデータは開いているスマホ／ブラウザの中だけに保存されます（localStorage）。共有はスクショが確実です。</p>
+</main>
+<script>
+const KEY='warikan-doto-2026';
+const members=['ひろき','りほ','あんだち君'];
+let items=JSON.parse(localStorage.getItem(KEY)||'[]');
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+function save(){localStorage.setItem(KEY,JSON.stringify(items));render();}
+function render(){
+  const total=items.reduce((s,i)=>s+i.amount,0);
+  document.getElementById('total').textContent=yen(total);
+  document.getElementById('per').textContent=yen(total/3);
+  const paid={}; members.forEach(m=>paid[m]=0); items.forEach(i=>paid[i.payer]+=i.amount);
+  document.getElementById('balances').innerHTML=members.map(m=>{
+    const diff=paid[m]-total/3;
+    return m+'：立て替え '+yen(paid[m])+' ／ '+(diff>=0?yen(diff)+' 受け取る':'あと '+yen(-diff)+' 払う');
+  }).join('<br>');
+  const list=document.getElementById('list');
+  if(!items.length){list.innerHTML='<p class="muted">まだ支出がありません</p>';return;}
+  list.innerHTML=items.map((i,idx)=>'<div class="row"><div><div>'+i.title+'</div><div class="muted">'+i.payer+' が立て替え</div></div><div style="text-align:right"><div>'+yen(i.amount)+'</div><button class="del" data-i="'+idx+'">削除</button></div></div>').join('');
+  list.querySelectorAll('.del').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.i,1);save();});
+}
+document.getElementById('add').onclick=()=>{
+  const title=document.getElementById('title').value.trim();
+  const amount=parseInt(document.getElementById('amount').value,10);
+  const payer=document.getElementById('payer').value;
+  if(!title||!amount||amount<=0){alert('内容と金額を入れてください');return;}
+  items.unshift({title,amount,payer}); document.getElementById('title').value=''; document.getElementById('amount').value=''; save();
+};
+document.getElementById('clear').onclick=()=>{if(confirm('全部消しますか？')){items=[];save();}};
+render();
+</script>
+</body>
+</html>
