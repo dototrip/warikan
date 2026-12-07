@@ -26,7 +26,7 @@
 </style>
 </head>
 <body>
-<header><h1>割り勘メモ</h1><p>道東旅 2026/12/18〜21 ・ ひろき／りほ／あんだち君</p></header>
+<header><h1>割り勘メモ</h1><p>道東旅 2026/12/18〜21 ・ ひろ／りほ／あん</p></header>
 <main>
   <section class="card">
     <h2>精算サマリー</h2>
@@ -40,7 +40,7 @@
     <label>内容</label><input id="title" placeholder="例：レンタカー ガソリン代">
     <label>金額（円）</label><input id="amount" type="number" inputmode="numeric" min="1" placeholder="例：9000">
     <label>立て替えた人</label>
-    <select id="payer"><option>ひろき</option><option>りほ</option><option>あんだち君</option></select>
+    <select id="payer"><option>ひろ</option><option>りほ</option><option>あん</option></select>
     <button id="add">追加する</button>
     <button class="sub" id="clear">全部消す</button>
   </section>
@@ -58,7 +58,7 @@
 </main>
 <script>
 const KEY='warikan-doto-2026';
-const members=['ひろき','りほ','あんだち君'];
+const members=['ひろ','りほ','あん'];
 let items=JSON.parse(localStorage.getItem(KEY)||'[]');
 const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
 function save(){localStorage.setItem(KEY,JSON.stringify(items));render();}
