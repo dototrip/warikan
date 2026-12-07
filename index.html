@@ -60,6 +60,9 @@
 const KEY='warikan-doto-2026';
 const members=['ひろ','りほ','あん'];
 let items=JSON.parse(localStorage.getItem(KEY)||'[]');
+const alias={'ひろき':'ひろ','あんだち君':'あん'};
+items=items.map(i=>({title:i.title,amount:Number(i.amount)||0,payer:alias[i.payer]||i.payer}));
+localStorage.setItem(KEY,JSON.stringify(items));
 const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
 function save(){localStorage.setItem(KEY,JSON.stringify(items));render();}
 function render(){
